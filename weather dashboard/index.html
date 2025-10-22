@@ -42,6 +42,11 @@
       outline: none;
       color: white;
     }
+    .search-icon{
+      position: absolute;
+      right: 180px;
+      border-radius: 50%;
+    }
     .support {
       background-color: white;
       padding: 8px 15px;
@@ -156,34 +161,92 @@
   <div class="container">
     <div class="top">
       <span class="icon">☁ weather</span>
-      <input type="search" placeholder="location">
+      <input type="search" placeholder="location" id="search-bar"class="search-bar">
+      <img src="image.png" alt="" width="35px" class ="search-icon" onclick="fetchdata()">
     </div>
     <div class="head">Today Overview</div>
     <div class="wrapper">
       <div class="table">
         <p>🌤</p>
-        <p>28.6°C</p>
-        <p>Clear</p>
-        <p style="font-size: 1.2em;">🏁 Istanbul</p>
-        <p style="font-size: 1em;">📆 28 August Monday</p>
+        <p ><span id = temp>28.6</span>°C</p>
+        <p id=description>Clear</p>
+        <p style="font-size: 1.2em;" id ="cityname"> Istanbul</p>
+        <p style="font-size: 1em;" id ="timeanddate">📆 28 August Monday</p>
       </div>
       <div class="right">
         <div class="grid">
-          <div class="box"><span>💨</span>Wind Speed<span>28 km/h</span></div>
-          <div class="box"><span>💧</span>Humidity<span>48%</span></div>
-          <div class="box"><span>🕗</span>Pressure<span>1008 hPa</span></div>
-          <div class="box"><span>🌊</span>Visibility<span>10 km</span></div>
-          <div class="box"><span>🌅</span>Sunrise<span>06:26</span></div>
-          <div class="box"><span>🔆</span>Sunset<span>19:44</span></div>
+          <div class="box"><span>💨</span>Wind Speed<span id="wind-speed">28</span> km/h</div>
+          <div class="box"><span>💧</span>Humidity<span id="humidity">48%</span></div>
+          <div class="box"><span>🕗</span>Pressure<span id="pressure">1008</span> hPa</div>
+          <div class="box"><span>🌊</span>Visibility<span id="visibility">10</span> km</div>
+          <div class="box"><span>🌅</span>Sunrise<span id="sunrise">06:26</span></div>
+          <div class="box"><span>🔆</span>Sunset<span id="sunset">19:44</span></div>
         </div>
         <div class="forecast-wrapper">
-          <div class="forecast">Monday 18:00<span>28.6°C</span></div>
-          <div class="forecast">Monday 21:00<span>27.3°C</span></div>
-          <div class="forecast">Tuesday 00:00<span>25.5°C</span></div>
-          <div class="forecast">Tuesday 03:00<span>23.3°C</span></div>
+          <div class="forecast">Monday  <span id="day1">28.6</span>°C</div>
+          <div class="forecast">Tuesday 21:00<span id="day2">27.3</span>°C</div>
+          <div class="forecast">Wednesday 00:00<span id="day3">25.5</span>°C</div>
+          <div class="forecast">Thursday 03:00<span id="day4">23.3</span>°C</div>
+          <div class="forecast">Friday 03:00<span id="day5">23.3</span>°C</div>
+          <div class="forecast">Saturday 03:00<span id="day6">23.3</span>°C</div>
+          
+
         </div>
       </div>
     </div>
   </div>
+  <script>
+    function dateformat(timestamp){
+      const date = new Date(timestamp * 1000);
+      console.log(date.toUTCString());
+      console.log(date.toLocaleString());
+      return date.toLocaleString();
+    }
+     async function fetchforecast(lat,lon){
+      let fetchforecast=await fetch(`https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&appid=f8e9a054a245ca933c373b7d984af05a&units=metric`);
+      let forecastformatteddata= await fetchforecast.json();
+      console.log(forecastformatteddata);
+      return forecastformatteddata;
+      
+     }
+     async function fetchdata()
+     {
+      let currentcity=document.getElementsByClassName('search-bar')[0].value;
+      // console.log(currentcity);
+      let requestdata=await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${currentcity}&appid=f8e9a054a245ca933c373b7d984af05a&units=metric`);
+      let formatteddata= await requestdata.json();
+      let responsecity=formatteddata.name;
+      let responsetemp=formatteddata.main.temp;
+      let responsedesp=formatteddata.weather[0].description;
+      $('#cityname')[0].innerText=responsecity;
+      $('#temp')[0].innerText=responsetemp;
+      $('#description')[0].innerText=responsedesp;
+      
+      let properdate=dateformat(formatteddata.dt);
+      $('#timeanddate')[0].innerText=properdate;
+      $('#wind-speed')[0].innerText=formatteddata.wind.speed;
+      $('#humidity')[0].innerText=formatteddata.main.humidity;
+      $('#pressure')[0].innerText=formatteddata.main.pressure;
+      $('#visibility')[0].innerText=formatteddata.visibility;
+      let sunrisetimestamp =formatteddata.sys.sunrise;
+      let sunsettimestamp=formatteddata.sys.sunset;
+      let propersunrise=dateformat(sunrisetimestamp);
+      let propersunset=dateformat(sunsettimestamp);
+      $('#sunrise')[0].innerText=propersunrise.split(',')[1];
+      $('#sunset')[0].innerText=propersunset.split(',')[1];
+      let lat=formatteddata.coord.lat;
+      let lon=formatteddata.coord.lon;
+      let forecast= await fetchforecast(lat,lon);
+      // console.log(forecast);
+      $('#day1')[0].innerText=forecast.list[0].main.temp;
+      $('#day2')[0].innerText=forecast.list[1].main.temp;
+      $('#day3')[0].innerText=forecast.list[2].main.temp;
+      $('#day4')[0].innerText=forecast.list[3].main.temp;
+      $('#day5')[0].innerText=forecast.list[4].main.temp;
+      $('#day6')[0].innerText=forecast.list[5].main.temp;
+
+    }
+  </script>
+  <script src="https://code.jquery.com/jquery-3.7.1.js" integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4=" crossorigin="anonymous"></script>
 </body>
 </html>
